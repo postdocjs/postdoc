@@ -54,11 +54,22 @@ export default {
   appSettings: {
     name: '${project_name}',
     version,
+    // On the home page and in the footer, and at the top of llms.txt.
+    description: 'A simple substance, without parts, which enters into compounds.',
 
+    // The colours: ocean, forest, ember, dusk or graphite, in light and dark mode. The
+    // header has a menu to try the others while the site runs; readers keep their own
+    // choice. `themeSelector: false` leaves the menu out.
+    colorTheme: 'ocean',
+    themeSelector: true,
+
+    // A link with `button: true` shows as a button. `github: 'owner/repo'` adds a link
+    // to the repository to the header and the footer.
     headerNav: [
       { title: 'Guide', url: '/guide/index.html' },
       { title: 'API Reference', url: '/api_reference/index.html' },
-      { title: 'About', url: '/about/index.html' }
+      { title: 'About', url: '/about/index.html' },
+      { title: 'Try it →', url: '/guide/playground/index.html', button: true }
     ],
 
     nav: [

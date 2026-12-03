@@ -8,22 +8,15 @@
     />
     <%- include('color_scheme') %>
     <title><%= appSettings.name %></title>
+    <% if (appSettings.description) { %><meta name="description" content="<%= appSettings.description %>" /><% } %>
     <link rel="stylesheet" href="/css/base.css" />
     <link rel="stylesheet" href="/src/css/homepage.css" />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="16x16"
-      href="/favicon_16.png"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="180x180"
-      href="/favicon_180.png"
-    />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon_16.png" />
+    <link rel="icon" type="image/png" sizes="180x180" href="/favicon_180.png" />
   </head>
   <body>
+    <%# The theme's header and footer, with its fonts, colour themes and display
+        settings. The pd- classes below are the theme's too, in its css/theme.css. %>
     <%- include('header') %>
 
     <%# The text of this page, and of the other example pages, is from Leibniz's
@@ -34,15 +27,16 @@
       <section class="home-hero">
         <div class="home-hero-inner">
           <div class="home-hero-text">
-            <p class="home-version">Version <%= appSettings.version %></p>
+            <p class="home-badge"><span class="home-badge-dot" aria-hidden="true"></span>Version <%= appSettings.version %></p>
             <h1><%= appSettings.name %></h1>
+            <p class="home-tagline">The <em>real atoms</em> of nature</p>
             <p class="home-lead">
               The Monad, of which we shall here speak, is nothing but a simple substance,
               which enters into compounds. By ‘simple’ is meant ‘without parts.’
             </p>
             <div class="home-actions">
-              <a class="home-button home-button-primary" href="/guide/index.html">Get started</a>
-              <a class="home-button" href="/guide/playground/index.html">Try it in your browser</a>
+              <a class="pd-btn pd-btn-primary" href="/guide/index.html">Get started</a>
+              <a class="pd-btn pd-btn-outline" href="/guide/playground/index.html">Try it in your browser</a>
             </div>
             <%# The theme's script copies the command when the button is pressed, as it
                 does for the code blocks of the guide. %>
@@ -59,74 +53,119 @@
       </section>
 
       <section class="home-features" aria-labelledby="home-features-title">
-        <h2 id="home-features-title">Features</h2>
-        <ul class="home-feature-list">
-          <li class="home-feature">
-            <span class="home-feature-ref">§3</span>
-            <h3>Elements of things</h3>
-            <p>
-              Where there are no parts, there can be neither extension nor form nor
-              divisibility. These Monads are the real atoms of nature and, in a word, the
-              elements of things.
+        <div class="pd-container">
+          <div class="home-section-head">
+            <p class="pd-section-label">Features</p>
+            <h2 class="pd-section-title" id="home-features-title">The elements of things</h2>
+            <p class="pd-section-text">
+              And there must be simple substances, since there are compounds; for a compound
+              is nothing but a collection or aggregatum of simple things. (§2)
             </p>
-          </li>
-          <li class="home-feature">
-            <span class="home-feature-ref">§7</span>
-            <h3>No windows</h3>
-            <p>
-              The Monads have no windows, through which anything could come in or go out.
-              Thus neither substance nor accident can come into a Monad from outside.
-            </p>
-          </li>
-          <li class="home-feature">
-            <span class="home-feature-ref">§11</span>
-            <h3>Internal change</h3>
-            <p>
-              The natural changes of the Monads come from an internal principle, since an
-              external cause can have no influence upon their inner being.
-            </p>
-          </li>
-          <li class="home-feature">
-            <span class="home-feature-ref">§15</span>
-            <h3>Appetition</h3>
-            <p>
-              The activity of the internal principle which produces change or passage from
-              one perception to another may be called Appetition.
-            </p>
-          </li>
-          <li class="home-feature">
-            <span class="home-feature-ref">§22</span>
-            <h3>Big with its future</h3>
-            <p>
-              Every present state of a simple substance is naturally a consequence of its
-              preceding state, in such a way that its present is big with its future.
-            </p>
-          </li>
-          <li class="home-feature">
-            <span class="home-feature-ref">§78</span>
-            <h3>Pre-established harmony</h3>
-            <p>
-              The soul follows its own laws, and the body likewise follows its own laws;
-              and they agree with each other in virtue of the pre-established harmony
-              between all substances.
-            </p>
-          </li>
-        </ul>
+          </div>
+
+          <ul class="home-feature-list">
+            <li class="pd-feature-card">
+              <div class="pd-feature-top">
+                <span class="pd-feature-icon" aria-hidden="true">§3</span>
+                <div>
+                  <span class="pd-feature-tag">Atoms</span>
+                  <h3>Elements of things</h3>
+                </div>
+              </div>
+              <p>
+                Where there are no parts, there can be neither extension nor form nor
+                divisibility. These Monads are the real atoms of nature and, in a word,
+                the elements of things.
+              </p>
+            </li>
+            <li class="pd-feature-card">
+              <div class="pd-feature-top">
+                <span class="pd-feature-icon" aria-hidden="true">§7</span>
+                <div>
+                  <span class="pd-feature-tag">Isolation</span>
+                  <h3>No windows</h3>
+                </div>
+              </div>
+              <p>
+                The Monads have no windows, through which anything could come in or go
+                out. Thus neither substance nor accident can come into a Monad from
+                outside.
+              </p>
+            </li>
+            <li class="pd-feature-card">
+              <div class="pd-feature-top">
+                <span class="pd-feature-icon" aria-hidden="true">§11</span>
+                <div>
+                  <span class="pd-feature-tag">Change</span>
+                  <h3>Internal change</h3>
+                </div>
+              </div>
+              <p>
+                The natural changes of the Monads come from an internal principle, since
+                an external cause can have no influence upon their inner being.
+              </p>
+            </li>
+            <li class="pd-feature-card">
+              <div class="pd-feature-top">
+                <span class="pd-feature-icon" aria-hidden="true">§15</span>
+                <div>
+                  <span class="pd-feature-tag">Activity</span>
+                  <h3>Appetition</h3>
+                </div>
+              </div>
+              <p>
+                The activity of the internal principle which produces change or passage
+                from one perception to another may be called Appetition.
+              </p>
+            </li>
+            <li class="pd-feature-card">
+              <div class="pd-feature-top">
+                <span class="pd-feature-icon" aria-hidden="true">§22</span>
+                <div>
+                  <span class="pd-feature-tag">State</span>
+                  <h3>Big with its future</h3>
+                </div>
+              </div>
+              <p>
+                Every present state of a simple substance is naturally a consequence of
+                its preceding state, in such a way that its present is big with its
+                future.
+              </p>
+            </li>
+            <li class="pd-feature-card">
+              <div class="pd-feature-top">
+                <span class="pd-feature-icon" aria-hidden="true">§78</span>
+                <div>
+                  <span class="pd-feature-tag">Agreement</span>
+                  <h3>Pre-established harmony</h3>
+                </div>
+              </div>
+              <p>
+                The soul follows its own laws, and the body likewise follows its own
+                laws; and they agree with each other in virtue of the pre-established
+                harmony between all substances.
+              </p>
+            </li>
+          </ul>
+        </div>
       </section>
 
       <section class="home-try" aria-labelledby="home-try-title">
-        <div class="home-try-inner">
+        <div class="pd-container home-try-inner">
           <div class="home-try-text">
-            <h2 id="home-try-title">Go into it as into a mill</h2>
-            <p>
+            <p class="pd-section-label">Playground</p>
+            <h2 class="pd-section-title" id="home-try-title">Go into it as into a mill</h2>
+            <p class="pd-section-text">
               Supposing there were a machine, so constructed as to think, feel, and have
               perception, it might be conceived as increased in size, while keeping the
-              same proportions, so that one might go into it as into a mill.
-              <span class="home-feature-ref">§17</span>
+              same proportions, so that one might go into it as into a mill. (§17)
             </p>
-            <a class="home-button home-button-primary" href="/guide/playground/index.html">Open the playground</a>
+            <div class="home-actions">
+              <a class="pd-btn pd-btn-primary" href="/guide/playground/index.html">Open the playground</a>
+              <a class="pd-btn pd-btn-ghost" href="/api_reference/index.html">API reference</a>
+            </div>
           </div>
-          <pre class="home-terminal"><span class="home-terminal-prompt">❯</span> npm start
+          <pre class="home-terminal"><span class="home-terminal-dots" aria-hidden="true"><span></span><span></span><span></span></span><span class="home-terminal-prompt">❯</span> npm start
 &gt; node --watch server.js
 Listening on port 3000</pre>
         </div>

@@ -157,7 +157,12 @@ export interface NavItem {
   /** The page it leads to. A section with `children` can have one too, listed first in it. */
   url?: string;
   children?: NavItem[];
+  /** In `headerNav`, shows the link as a button. */
+  button?: boolean;
 }
+
+/** The default theme's colour themes. */
+export type ColorTheme = 'ocean' | 'forest' | 'ember' | 'dusk' | 'graphite';
 
 /** A version of the site, in the default theme's versions menu. */
 export interface SiteVersion {
@@ -171,10 +176,21 @@ export interface AppSettings {
   /** Defaults to the `name` in package.json. */
   name?: string;
   version?: string;
+  /** A line about the site, in the default theme's footer and at the top of llms.txt. */
+  description?: string;
   /** An image for the default theme's header, in place of the site's name. */
   logo?: string;
+  /** The default theme's colours, in light and dark mode. Defaults to `'ocean'`. */
+  colorTheme?: ColorTheme;
+  /** `false` leaves out the default theme's menu of colour themes. Defaults to `true`. */
+  themeSelector?: boolean;
   /** The default theme's links in the header and the footer. */
   headerNav?: NavItem[];
+  /**
+   * The columns of links in the default theme's footer, sections like those of `nav`.
+   * Defaults to the sections of `nav` and `apiNav`, up to three.
+   */
+  footerNav?: NavItem[];
   /** The default theme's sidebar on the guide pages, in sections. */
   nav?: NavItem[];
   /** The default theme's sidebar on the API reference pages. */

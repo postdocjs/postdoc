@@ -98,7 +98,9 @@ describe('build command', function () {
     const { outputPath } = Configuration.get();
 
     const html = await readFile(join(outputPath, 'api_reference', 'index.html'), 'utf8');
+    // The theme's header links a font's stylesheet on Google Fonts too.
     const stylesheets = [...html.matchAll(/<link rel="stylesheet"[^>]*href="([^"]+)"/g)]
+      .filter(([, href]) => !/^https?:/.test(href))
       .map(([, href]) => readFile(join(outputPath, href), 'utf8'));
     const css = (await Promise.all(stylesheets)).join('\n');
     const positions = ['a', 'b', 'c'].map((name) => css.indexOf(`.order-${name}`));

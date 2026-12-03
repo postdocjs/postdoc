@@ -1,0 +1,1452 @@
+/* The default theme's look: its fonts, colour themes and display settings, the buttons,
+   the header with its menus and dialogs, and the footer, and the colours and type of the
+   guide's and the API reference's pages. includes/header.ejs loads it.
+
+   The colours are custom properties, --pd-*, set for each colour theme in light and in
+   dark mode. A stylesheet of your own can set them too. The guide's stylesheets load in
+   either order around this one, so the rules here that restyle their elements start
+   with `html:root body`, which outweighs theirs. */
+
+/* ── Fonts ─────────────────────────────────────────── */
+/* Titles in Gantari ExtraBold, the header in Gantari Bold (SIL OFL 1.1, /fonts/gantari-OFL.txt).
+   Each family has one fixed weight and stands in for every weight, so browsers never fake a bolder one.
+   The text is in Figtree, from Google Fonts, which includes/header.ejs loads. */
+@font-face { font-family: "Gantari Display"; src: url("/fonts/gantari-extrabold.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+@font-face { font-family: "Gantari Nav"; src: url("/fonts/gantari-bold.woff2") format("woff2"); font-weight: 100 900; font-style: normal; font-display: swap; }
+
+:root {
+  --pd-font-family: 'Figtree', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --pd-font-display: "Gantari Display", var(--pd-font-family);
+  --pd-font-nav: "Gantari Nav", var(--pd-font-family);
+  --pd-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --vp-font-family-mono: var(--pd-font-mono);
+
+  --pd-radius: 12px;
+  --pd-max-width: 1200px;
+  --pd-lh: 1.75;
+
+  /* Text on the header, the footer and the other bands, which are dark in both modes. */
+  --pd-on-band: #f1f5fa;
+  --pd-on-band-muted: rgba(241, 245, 250, 0.74);
+  --pd-on-button: #ffffff;
+
+  /* A storymap's map sticks below the header. js/header.js measures the header. */
+  --storymap-sticky-top: calc(var(--pd-header-height, 0px) + 0.75rem);
+}
+
+/* ── Colour themes ─────────────────────────────────── */
+/* Each sets its bands, its highlight on them, its accent and its button for the page,
+   and its page colours in light and in dark mode. Every pair of text and background
+   colours passes WCAG AA. Ocean is the default, and the fallback for a name it doesn't know. */
+:root,
+[data-pd-palette="ocean"] {
+  --pd-band: #0b1d26;
+  --pd-band-2: #0f3443;
+  --pd-highlight: #e8b84b;
+  --pd-glow: rgba(45, 165, 160, 0.24);
+  --pd-button-from: #1a6b6a;
+  --pd-button-to: #1f7f7a;
+  --pd-accent: #1a6b6a;
+  --pd-accent-hover: #0e4645;
+  --pd-bg: #ffffff;
+  --pd-bg-alt: #f8f5ef;
+  --pd-surface: #ffffff;
+  --pd-text: #1a2a32;
+  --pd-text-muted: #4a6670;
+}
+
+[data-theme="dark"],
+[data-theme="dark"] [data-pd-palette="ocean"] {
+  --pd-accent: #6fd3cb;
+  --pd-accent-hover: #a8e8e3;
+  --pd-bg: #0e1f27;
+  --pd-bg-alt: #122a34;
+  --pd-surface: #142f3a;
+  --pd-text: #e8eff1;
+  --pd-text-muted: #b4c5cb;
+}
+
+[data-pd-palette="forest"] {
+  --pd-band: #0f1f17;
+  --pd-band-2: #1d3a2a;
+  --pd-highlight: #d8c65a;
+  --pd-glow: rgba(95, 170, 110, 0.24);
+  --pd-button-from: #2c6b3d;
+  --pd-button-to: #357a48;
+  --pd-accent: #2c6b3d;
+  --pd-accent-hover: #1c4a29;
+  --pd-bg: #ffffff;
+  --pd-bg-alt: #f4f6ee;
+  --pd-surface: #ffffff;
+  --pd-text: #1b2a20;
+  --pd-text-muted: #4b5f51;
+}
+
+[data-theme="dark"][data-pd-palette="forest"],
+[data-theme="dark"] [data-pd-palette="forest"] {
+  --pd-accent: #8fd19e;
+  --pd-accent-hover: #bfe8c8;
+  --pd-bg: #101d16;
+  --pd-bg-alt: #15271d;
+  --pd-surface: #1a3024;
+  --pd-text: #e6efe8;
+  --pd-text-muted: #b5c7ba;
+}
+
+[data-pd-palette="ember"] {
+  --pd-band: #24130e;
+  --pd-band-2: #40200f;
+  --pd-highlight: #ffb35c;
+  --pd-glow: rgba(224, 112, 63, 0.24);
+  --pd-button-from: #ad3f16;
+  --pd-button-to: #b8501f;
+  --pd-accent: #ad3f16;
+  --pd-accent-hover: #842f10;
+  --pd-bg: #ffffff;
+  --pd-bg-alt: #faf4ef;
+  --pd-surface: #ffffff;
+  --pd-text: #2a1a14;
+  --pd-text-muted: #664c42;
+}
+
+[data-theme="dark"][data-pd-palette="ember"],
+[data-theme="dark"] [data-pd-palette="ember"] {
+  --pd-accent: #ff9f7a;
+  --pd-accent-hover: #ffc4ad;
+  --pd-bg: #1c120e;
+  --pd-bg-alt: #261812;
+  --pd-surface: #2e1d16;
+  --pd-text: #f3ebe7;
+  --pd-text-muted: #cdbcb4;
+}
+
+[data-pd-palette="dusk"] {
+  --pd-band: #17142b;
+  --pd-band-2: #2a2350;
+  --pd-highlight: #f5a3c7;
+  --pd-glow: rgba(139, 112, 230, 0.26);
+  --pd-button-from: #5841c4;
+  --pd-button-to: #6a4fcf;
+  --pd-accent: #5841c4;
+  --pd-accent-hover: #43319a;
+  --pd-bg: #ffffff;
+  --pd-bg-alt: #f5f3fb;
+  --pd-surface: #ffffff;
+  --pd-text: #1f1b33;
+  --pd-text-muted: #55506e;
+}
+
+[data-theme="dark"][data-pd-palette="dusk"],
+[data-theme="dark"] [data-pd-palette="dusk"] {
+  --pd-accent: #b9abff;
+  --pd-accent-hover: #d8cfff;
+  --pd-bg: #15132a;
+  --pd-bg-alt: #1c1936;
+  --pd-surface: #221f40;
+  --pd-text: #ecebf5;
+  --pd-text-muted: #bdb8d6;
+}
+
+[data-pd-palette="graphite"] {
+  --pd-band: #15181d;
+  --pd-band-2: #252a33;
+  --pd-highlight: #ffd166;
+  --pd-glow: rgba(90, 130, 220, 0.22);
+  --pd-button-from: #2356c4;
+  --pd-button-to: #2f63cf;
+  --pd-accent: #2356c4;
+  --pd-accent-hover: #1a428f;
+  --pd-bg: #ffffff;
+  --pd-bg-alt: #f4f5f7;
+  --pd-surface: #ffffff;
+  --pd-text: #1b1f27;
+  --pd-text-muted: #525a66;
+}
+
+[data-theme="dark"][data-pd-palette="graphite"],
+[data-theme="dark"] [data-pd-palette="graphite"] {
+  --pd-accent: #8ab4ff;
+  --pd-accent-hover: #b8d0ff;
+  --pd-bg: #14161a;
+  --pd-bg-alt: #1b1e24;
+  --pd-surface: #20242b;
+  --pd-text: #eceef2;
+  --pd-text-muted: #b8bec8;
+}
+
+/* The colours made from each theme's own, in light and in dark mode. */
+:root {
+  --pd-text-body: color-mix(in srgb, var(--pd-text) 72%, var(--pd-text-muted));
+  --pd-accent-soft: color-mix(in srgb, var(--pd-accent) 11%, transparent);
+  --pd-line: rgba(11, 29, 38, 0.1);
+  --pd-line-strong: rgba(11, 29, 38, 0.24);
+  --pd-chip: rgba(11, 29, 38, 0.05);
+  --pd-shadow: 0 2px 12px rgba(11, 29, 38, 0.05);
+  --pd-shadow-hover: 0 12px 40px rgba(11, 29, 38, 0.1);
+  --pd-focus: var(--pd-accent);
+  /* The code groups' tabs, in css/highlight.css. */
+  --accent-color: var(--pd-accent);
+}
+
+[data-theme="dark"] {
+  --pd-line: rgba(255, 255, 255, 0.12);
+  --pd-line-strong: rgba(255, 255, 255, 0.28);
+  --pd-chip: rgba(255, 255, 255, 0.08);
+  --pd-shadow: none;
+  --pd-shadow-hover: 0 12px 40px rgba(0, 0, 0, 0.35);
+  --pd-focus: var(--pd-highlight);
+}
+
+/* ── Display settings ──────────────────────────────── */
+/* js/header.js writes them on <html> as data-pd-* attributes. */
+html[data-pd-size="small"] { font-size: 14px; }
+html[data-pd-size="large"] { font-size: 18px; }
+html[data-pd-size="xlarge"] { font-size: 20px; }
+html[data-pd-spacing="compact"] { --pd-lh: 1.5; }
+html[data-pd-spacing="relaxed"] { --pd-lh: 2; }
+
+html[data-pd-motion="reduce"] { scroll-behavior: auto; }
+
+html[data-pd-motion="reduce"] *,
+html[data-pd-motion="reduce"] *::before,
+html[data-pd-motion="reduce"] *::after {
+  transition: none !important;
+  animation: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pd-btn,
+  .pd-feature-card,
+  .pd-header *,
+  .pd-footer * {
+    transition: none !important;
+  }
+}
+
+html:root[data-pd-links="underline"] body main a:not(.pd-btn) {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* ── Base ──────────────────────────────────────────── */
+html:root body {
+  background-color: var(--pd-bg);
+  color: var(--pd-text);
+  font-family: var(--pd-font-family);
+}
+
+html.pd-menu-open,
+html.pd-menu-open body {
+  overflow: hidden;
+}
+
+html:root body :focus-visible {
+  outline: 2px solid var(--pd-focus);
+  outline-offset: 3px;
+}
+
+/* Out of sight until it has the keyboard focus. */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 16px;
+  z-index: 300;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background-color: var(--pd-highlight);
+  color: var(--pd-band);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+/* ── Buttons ───────────────────────────────────────── */
+.pd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 12px 28px;
+  border: 1.5px solid transparent;
+  border-radius: 100px;
+  font-family: var(--pd-font-family);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s, color 0.25s, background-color 0.25s;
+}
+
+.pd-btn:hover {
+  transform: translateY(-2px);
+}
+
+/* The main action: a gradient of the theme's button colours. */
+.pd-btn-primary,
+html:root body #content .pd-btn-primary {
+  background: linear-gradient(135deg, var(--pd-button-from), var(--pd-button-to));
+  color: var(--pd-on-button);
+  box-shadow: 0 4px 24px color-mix(in srgb, var(--pd-button-from) 35%, transparent);
+}
+
+.pd-btn-primary:hover,
+html:root body #content .pd-btn-primary:hover {
+  color: var(--pd-on-button);
+  box-shadow: 0 8px 32px color-mix(in srgb, var(--pd-button-from) 50%, transparent);
+}
+
+/* On a dark band. */
+.pd-btn-outline,
+html:root body #content .pd-btn-outline {
+  background-color: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+}
+
+.pd-btn-outline:hover,
+html:root body #content .pd-btn-outline:hover {
+  border-color: var(--pd-highlight);
+  color: var(--pd-highlight);
+}
+
+/* On the page. */
+.pd-btn-ghost,
+html:root body #content .pd-btn-ghost {
+  background-color: transparent;
+  border-color: var(--pd-line-strong);
+  color: var(--pd-accent);
+}
+
+.pd-btn-ghost:hover,
+html:root body #content .pd-btn-ghost:hover {
+  border-color: var(--pd-accent);
+  color: var(--pd-accent);
+}
+
+/* ── Sections ──────────────────────────────────────── */
+/* For layouts of your own, such as the home page's: a small label over a title, the
+   band with a page's title, and cards. */
+.pd-section-label {
+  display: inline-block;
+  margin: 0 0 0.75rem;
+  color: var(--pd-accent);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.pd-section-title {
+  margin: 0 0 1.25rem;
+  color: var(--pd-text);
+  font-family: var(--pd-font-display);
+  font-size: clamp(1.9rem, 1.3rem + 1.8vw, 2.8rem);
+  font-weight: normal;
+  letter-spacing: -0.01em;
+  line-height: 1.1;
+}
+
+.pd-section-text {
+  margin: 0 0 1.25rem;
+  color: var(--pd-text-muted);
+  font-size: 1.07rem;
+  line-height: var(--pd-lh);
+}
+
+.pd-container {
+  max-width: var(--pd-max-width);
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+/* A page's title on a dark band, under the header. */
+.pd-page-hero {
+  --pd-focus: var(--pd-highlight);
+  padding: calc(var(--pd-header-height, 72px) + 4.5rem) 0 4rem;
+  background:
+    radial-gradient(ellipse 70% 120% at 85% 0%, var(--pd-glow), transparent 60%),
+    linear-gradient(160deg, var(--pd-band), var(--pd-band-2));
+  color: #ffffff;
+}
+
+.pd-page-hero .pd-section-label { color: var(--pd-highlight); }
+
+.pd-page-hero h1 {
+  margin: 0 0 1rem;
+  color: #ffffff;
+  font-family: var(--pd-font-display);
+  font-size: clamp(2.4rem, 1.5rem + 2.8vw, 3.6rem);
+  font-weight: normal;
+  letter-spacing: -0.015em;
+  line-height: 1.06;
+}
+
+.pd-page-lead {
+  max-width: 720px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 1.15rem;
+  line-height: 1.65;
+}
+
+/* A card with a coloured edge, a mark, a tag, a title and text. */
+.pd-feature-card {
+  position: relative;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  padding: 2rem 1.9rem 1.8rem;
+  border: 1px solid var(--pd-line);
+  border-radius: var(--pd-radius);
+  background-color: var(--pd-surface);
+  box-shadow: var(--pd-shadow);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.pd-feature-card::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  background: linear-gradient(180deg, var(--pd-accent), var(--pd-highlight));
+}
+
+.pd-feature-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--pd-shadow-hover);
+}
+
+.pd-feature-top {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1.1rem;
+}
+
+.pd-feature-top > div {
+  min-width: 0;
+}
+
+.pd-feature-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
+  background-color: var(--pd-accent-soft);
+  color: var(--pd-accent);
+  font-family: var(--pd-font-display);
+  font-size: 1.15rem;
+}
+
+.pd-feature-tag {
+  display: inline-block;
+  margin-bottom: 0.4rem;
+  padding: 3px 11px;
+  border: 1px solid var(--pd-line);
+  border-radius: 100px;
+  background-color: var(--pd-accent-soft);
+  color: var(--pd-accent);
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.pd-feature-card h3 {
+  margin: 0;
+  color: var(--pd-text);
+  font-size: 1.3rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.pd-feature-card p {
+  margin: 0;
+  color: var(--pd-text-muted);
+  font-size: 1.02rem;
+  line-height: var(--pd-lh);
+}
+
+@media (max-width: 640px) {
+  .pd-container { padding: 0 1.25rem; }
+}
+
+/* ── Header ────────────────────────────────────────── */
+.pd-header {
+  --pd-focus: var(--pd-highlight);
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  background-color: var(--pd-band);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  font-family: var(--pd-font-family);
+  line-height: 1.4;
+}
+
+.pd-header-inner {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 24px;
+  max-width: 1440px;
+  min-height: 72px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+.pd-logo,
+.pd-footer-logo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-self: start;
+  font-family: var(--pd-font-nav);
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: #ffffff;
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.pd-logo:hover,
+.pd-footer-logo:hover {
+  color: #ffffff;
+}
+
+.pd-logo-img {
+  width: auto;
+  height: 40px;
+}
+
+/* Without a logo, the first letter of the site's name. */
+.pd-logo-mark {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, var(--pd-button-from), var(--pd-button-to));
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--pd-highlight) 75%, transparent);
+  color: #ffffff;
+  font-family: var(--pd-font-display);
+  font-size: 22px;
+  letter-spacing: 0;
+}
+
+/* On wide windows the menu's wrapper dissolves: the pages sit in the middle column and the tools in the last. */
+.pd-header-menu {
+  display: contents;
+}
+
+.pd-header-nav {
+  justify-self: center;
+}
+
+.pd-header-nav ul {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pd-header-nav a {
+  display: block;
+  padding: 8px 14px;
+  border-radius: 4px;
+  font-family: var(--pd-font-nav);
+  font-size: 18px;
+  line-height: 21px;
+  letter-spacing: -0.03em;
+  color: var(--pd-on-band);
+  white-space: nowrap;
+  text-decoration: none;
+}
+
+.pd-header-nav a:hover,
+.pd-header-nav a[aria-current="page"] {
+  color: var(--pd-highlight);
+}
+
+/* A link of appSettings.headerNav with `button: true`. */
+.pd-header-nav a.pd-nav-button {
+  margin-left: 8px;
+  padding: 7px 16px;
+  border: 1.5px solid var(--pd-highlight);
+  border-radius: 6px;
+  color: var(--pd-highlight);
+}
+
+.pd-header-nav a.pd-nav-button:hover {
+  background-color: var(--pd-highlight);
+  color: var(--pd-band);
+}
+
+.pd-header-tools {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  justify-self: end;
+}
+
+.pd-icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--pd-on-band);
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pd-icon-button svg {
+  flex-shrink: 0;
+  width: 22px;
+  height: 22px;
+}
+
+.pd-icon-button:hover,
+.pd-icon-button[aria-expanded="true"] {
+  background-color: rgba(255, 255, 255, 0.12);
+  color: var(--pd-highlight);
+}
+
+/* The tools' names, which show in the menu of narrow windows. */
+.pd-icon-label {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The dark mode switch. */
+.pd-theme-switch {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 6px;
+  color: var(--pd-on-band);
+  cursor: pointer;
+}
+
+.pd-theme-switch:hover {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+.pd-theme-switch input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+}
+
+.pd-theme-switch:has(input:focus-visible) {
+  outline: 2px solid var(--pd-focus);
+  outline-offset: 2px;
+}
+
+.pd-theme-knob {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background-color: #ffffff;
+  color: var(--pd-band);
+}
+
+.pd-theme-knob svg {
+  display: none;
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pd-theme-knob .pd-theme-moon,
+.pd-theme-switch input:checked + .pd-theme-knob .pd-theme-sun {
+  display: block;
+}
+
+.pd-theme-switch input:checked + .pd-theme-knob .pd-theme-moon {
+  display: none;
+}
+
+/* The versions menu's button. */
+.pd-versions {
+  position: relative;
+}
+
+.pd-versions-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  margin: 0 6px;
+  padding: 4px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--pd-on-band);
+  font: 600 0.85rem var(--pd-font-family);
+  cursor: pointer;
+}
+
+.pd-versions-button::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-top: -3px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+
+.pd-versions-button:hover,
+.pd-versions-button[aria-expanded="true"] {
+  border-color: var(--pd-highlight);
+  color: var(--pd-highlight);
+}
+
+/* The versions menu and the colour themes, which open under their buttons. */
+.pd-popover {
+  --pd-focus: var(--pd-accent);
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 120;
+  min-width: 220px;
+  margin: 0;
+  padding: 8px;
+  border: 1px solid var(--pd-line-strong);
+  border-radius: var(--pd-radius);
+  background-color: var(--pd-bg);
+  color: var(--pd-text);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
+  list-style: none;
+  font-family: var(--pd-font-family);
+  font-size: 15px;
+}
+
+.pd-popover[hidden] {
+  display: none;
+}
+
+/* js/header.js places the colour themes under their button. */
+dialog.pd-theme-options {
+  position: fixed;
+  inset: var(--pd-popover-top, 80px) var(--pd-popover-right, 12px) auto auto;
+  max-width: calc(100vw - 24px);
+  max-height: calc(100dvh - var(--pd-popover-top, 80px) - 12px);
+  margin: 0;
+  overflow: auto;
+}
+
+dialog.pd-theme-options:not([open]) {
+  display: none;
+}
+
+dialog.pd-theme-options::backdrop {
+  background-color: transparent;
+}
+
+.pd-versions-menu a {
+  display: block;
+  padding: 8px 12px;
+  border-radius: 8px;
+  color: var(--pd-text);
+  text-decoration: none;
+}
+
+.pd-versions-menu a:hover,
+.pd-versions-menu a[aria-current] {
+  background-color: var(--pd-accent-soft);
+  color: var(--pd-accent);
+  font-weight: 600;
+}
+
+.pd-theme-options fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.pd-theme-options legend {
+  padding: 4px 10px 8px;
+  color: var(--pd-text-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.pd-theme-options label {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.pd-theme-options label:hover {
+  background-color: var(--pd-chip);
+}
+
+.pd-theme-options label:has(input:checked) {
+  background-color: var(--pd-accent-soft);
+  font-weight: 700;
+}
+
+.pd-theme-options label:has(input:focus-visible) {
+  outline: 2px solid var(--pd-focus);
+  outline-offset: 1px;
+}
+
+.pd-theme-options input,
+.pd-settings-options input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--pd-accent);
+}
+
+.pd-theme-options input:focus-visible,
+.pd-settings-options input:focus-visible {
+  outline: none;
+}
+
+/* A colour theme's colours: its band, its accent and its highlight. The swatch carries
+   the theme's name, so it has the theme's colours. */
+.pd-swatch {
+  flex: none;
+  width: 34px;
+  height: 20px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, var(--pd-band) 0 38%, var(--pd-accent) 38% 72%, var(--pd-highlight) 72%);
+  box-shadow: inset 0 0 0 1px rgba(127, 127, 127, 0.4);
+}
+
+.pd-menu-button {
+  display: none;
+}
+
+@media (max-width: 1240px) {
+  .pd-header-inner { gap: 16px; }
+  .pd-header-nav a { padding: 8px 10px; }
+}
+
+@media (max-width: 1180px) and (min-width: 1081px) {
+  .pd-header-nav a { padding: 8px 8px; font-size: 17px; }
+  .pd-logo { font-size: 22px; }
+}
+
+/* Narrow windows: the pages and the tools open as a panel under the header. */
+@media (max-width: 1080px) {
+  .pd-header-inner {
+    display: flex;
+    justify-content: space-between;
+    min-height: 64px;
+    padding: 0 16px 0 20px;
+  }
+
+  .pd-logo { font-size: 22px; }
+
+  .pd-menu-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--pd-on-band);
+    cursor: pointer;
+  }
+
+  .pd-menu-button svg { width: 28px; height: 28px; }
+  .pd-menu-button:hover { background-color: rgba(255, 255, 255, 0.12); }
+
+  .pd-header-menu {
+    --pd-focus: var(--pd-accent);
+    position: fixed;
+    top: var(--pd-header-height, 64px);
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: none;
+    flex-direction: column;
+    gap: 20px;
+    overflow-y: auto;
+    padding: 12px 20px 40px;
+    background-color: var(--pd-bg);
+    color: var(--pd-text);
+  }
+
+  .pd-header-menu.is-open { display: flex; }
+  .pd-header-nav { justify-self: stretch; }
+  .pd-header-nav ul { flex-direction: column; align-items: stretch; gap: 0; }
+  .pd-header-nav li { border-bottom: 1px solid var(--pd-line); }
+  .pd-header-nav li:last-child { border-bottom: 0; }
+  .pd-header-nav a { padding: 14px 4px; border-radius: 0; font-size: 20px; color: var(--pd-text); }
+  .pd-header-nav a:hover,
+  .pd-header-nav a[aria-current="page"] { color: var(--pd-accent); }
+
+  .pd-header-nav a.pd-nav-button {
+    margin: 16px 0 0;
+    padding: 12px 16px;
+    border-color: var(--pd-accent);
+    border-radius: 8px;
+    color: var(--pd-accent);
+    text-align: center;
+  }
+
+  .pd-header-nav a.pd-nav-button:hover { background-color: var(--pd-accent); color: var(--pd-bg); }
+
+  .pd-header-tools {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    padding-top: 8px;
+    border-top: 1px solid var(--pd-line);
+  }
+
+  .pd-icon-button,
+  .pd-theme-switch {
+    justify-content: flex-start;
+    gap: 12px;
+    width: 100%;
+    height: auto;
+    min-height: 48px;
+    padding: 12px 4px;
+    color: var(--pd-text);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .pd-icon-button:hover,
+  .pd-icon-button[aria-expanded="true"],
+  .pd-theme-switch:hover { background-color: var(--pd-chip); color: var(--pd-accent); }
+
+  .pd-theme-knob { width: 24px; height: 24px; background-color: var(--pd-text); color: var(--pd-bg); }
+  .pd-theme-knob svg { width: 15px; height: 15px; }
+  .pd-icon-label { position: static; width: auto; height: auto; overflow: visible; clip: auto; clip-path: none; }
+
+  .pd-versions { padding: 8px 0; }
+  .pd-versions-button { margin: 0; border-color: var(--pd-line-strong); color: var(--pd-text); }
+  .pd-versions-button:hover,
+  .pd-versions-button[aria-expanded="true"] { border-color: var(--pd-accent); color: var(--pd-accent); }
+
+  /* In the panel, the versions open in place. */
+  .pd-versions-menu { position: static; margin: 4px 0 8px; box-shadow: none; }
+}
+
+/* ── Display settings dialog ───────────────────────── */
+.pd-settings {
+  --pd-focus: var(--pd-accent);
+  width: min(640px, calc(100% - 24px));
+  max-width: none;
+  max-height: 86dvh;
+  margin: 7dvh auto auto;
+  padding: 0;
+  border: 1px solid var(--pd-line-strong);
+  border-radius: var(--pd-radius);
+  background-color: var(--pd-bg);
+  color: var(--pd-text);
+  overflow: auto;
+  font-family: var(--pd-font-family);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.pd-settings::backdrop { background-color: rgba(0, 0, 0, 0.7); }
+.pd-settings-form { padding: 20px 24px 24px; }
+.pd-settings-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.pd-settings-head h2 { margin: 0; font-size: 20px; font-weight: 700; line-height: 1.3; }
+
+.pd-settings-close {
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font-size: 28px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.pd-settings-close:hover,
+.pd-settings-reset:hover { background-color: var(--pd-chip); }
+
+.pd-settings-note { margin: 4px 0 14px; color: var(--pd-text-muted); font-size: 14px; }
+
+.pd-settings-group {
+  min-width: 0;
+  margin: 0 0 6px;
+  padding: 10px 0 8px;
+  border: 0;
+  border-top: 1px solid var(--pd-line);
+}
+
+.pd-settings-group legend { padding: 0; font-size: 15px; font-weight: 700; }
+.pd-settings-options { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 8px; }
+
+.pd-settings-options label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 4px 14px 4px 10px;
+  border: 1px solid var(--pd-line-strong);
+  border-radius: 999px;
+  cursor: pointer;
+}
+
+.pd-settings-options label:hover { border-color: var(--pd-accent); }
+.pd-settings-options label:has(input:checked) { border-color: var(--pd-accent); background-color: var(--pd-accent-soft); font-weight: 600; }
+.pd-settings-options label:has(input:focus-visible) { outline: 2px solid var(--pd-focus); outline-offset: 2px; }
+.pd-settings-options .pd-swatch { width: 28px; height: 16px; }
+
+.pd-settings-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+
+.pd-settings-reset {
+  padding: 9px 12px;
+  border: 1px solid currentColor;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.pd-settings-actions .pd-btn { min-height: 40px; padding: 8px 24px; }
+
+/* ── Search dialog ─────────────────────────────────── */
+/* The dialog covers the window: a click beside the box is a click on the dialog. */
+.searchModal:not([open]) { display: none; }
+
+dialog.searchModal {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  border: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  color: inherit;
+}
+
+dialog.searchModal::backdrop { background-color: transparent; }
+
+.searchModal-content {
+  --pd-focus: var(--pd-accent);
+  --pagefind-ui-primary: var(--pd-accent);
+  --pagefind-ui-text: var(--pd-text);
+  --pagefind-ui-background: var(--pd-bg);
+  --pagefind-ui-border: var(--pd-line-strong);
+  --pagefind-ui-tag: var(--pd-chip);
+  --pagefind-ui-font: var(--pd-font-family);
+  width: min(720px, calc(100% - 24px));
+  max-height: 80vh;
+  margin: 8vh auto 0;
+  padding: 20px;
+  overflow-y: auto;
+  border: 1px solid var(--pd-line-strong);
+  border-radius: var(--pd-radius);
+  background-color: var(--pd-bg);
+  color: var(--pd-text);
+  font-family: var(--pd-font-family);
+}
+
+.searchModal-message { margin: 0; padding: 8px 0; }
+
+/* Pagefind's search box shows when it has the focus, and its clear button, which it
+   only fades out while the box is empty, is out of reach of the keyboard then. */
+.searchModal .pagefind-ui__search-input:focus-visible { outline: 2px solid var(--pd-focus); outline-offset: 2px; }
+.searchModal .pagefind-ui__search-clear.pagefind-ui__suppressed { visibility: hidden; }
+
+/* ── Footer ────────────────────────────────────────── */
+.pd-footer {
+  --pd-focus: var(--pd-highlight);
+  position: relative;
+  /* Over the guide's sidebars, which stick to the window as the page scrolls. */
+  z-index: 20;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 90% at 90% 100%, var(--pd-glow), transparent 70%),
+    linear-gradient(170deg, var(--pd-band), var(--pd-band-2));
+  border-top: 1px solid rgba(255, 255, 255, 0.06);
+  color: var(--pd-on-band);
+  font-family: var(--pd-font-family);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.pd-footer-inner {
+  max-width: var(--pd-max-width);
+  margin: 0 auto;
+  padding: 4.5rem 2rem 0;
+}
+
+.pd-footer-grid {
+  display: grid;
+  grid-template-columns: 2fr repeat(var(--pd-footer-columns, 3), minmax(0, 1fr));
+  gap: 3rem;
+  margin-bottom: 3rem;
+}
+
+.pd-footer-grid > * { min-width: 0; }
+.pd-footer-logo { font-size: 1.4rem; }
+.pd-footer-brand p { max-width: 340px; margin: 1rem 0 0; color: var(--pd-on-band-muted); font-size: 0.92rem; line-height: 1.7; }
+.pd-footer-brand .pd-footer-version { margin-top: 0.5rem; font-size: 0.85rem; }
+
+.pd-footer-col h2 {
+  margin: 0 0 1rem;
+  font-family: var(--pd-font-nav);
+  font-size: 1.1rem;
+  font-weight: normal;
+  line-height: 1.3;
+  color: #ffffff;
+}
+
+.pd-footer-col ul,
+.pd-footer-links {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pd-footer-col li { margin-bottom: 0.6rem; }
+
+.pd-footer a {
+  color: var(--pd-on-band-muted);
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.pd-footer a:hover { color: var(--pd-highlight); }
+.pd-footer a.pd-footer-logo { color: #ffffff; }
+.pd-footer-col a { font-size: 0.92rem; }
+
+.pd-footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem 2rem;
+  padding: 1.5rem 0 2rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.85rem;
+}
+
+.pd-footer-bottom p { margin: 0; color: var(--pd-on-band-muted); }
+.pd-footer-bottom p a { color: var(--pd-on-band); text-decoration: underline; text-underline-offset: 2px; }
+.pd-footer-links { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+.pd-footer-github { display: inline-flex; align-items: center; gap: 6px; }
+
+@media (max-width: 960px) {
+  .pd-footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pd-footer-brand { grid-column: 1 / -1; }
+}
+
+@media (max-width: 640px) {
+  .pd-footer-inner { padding: 3.5rem 1.25rem 0; }
+  .pd-footer-grid { grid-template-columns: minmax(0, 1fr); gap: 2rem; }
+  .pd-footer-bottom { flex-direction: column; align-items: flex-start; }
+}
+
+/* ── The guide's and the API reference's pages ────── */
+/* css/guide.css and css/api_reference.css lay them out; these give them the theme's
+   colours and type. Their <body> is #guide or #api: the home page has a #content too. */
+#sideMenuButton {
+  display: flex;
+}
+
+html:root body #container {
+  background-color: var(--pd-bg);
+}
+
+html:root body:is(#guide, #api) #content {
+  background-color: var(--pd-bg);
+  color: var(--pd-text-body);
+}
+
+/* The sidebars start below the header. */
+@media (min-width: 993px) {
+  html:root body #left-sidebar .left-sidebar-content {
+    padding-top: calc(var(--pd-header-height, 72px) - 8px);
+  }
+}
+
+html:root body #left-sidebar,
+html:root body .right-sidebar-container,
+html:root body #right-sidebar,
+html:root body .mobileAsideMenus {
+  background-color: var(--pd-bg-alt);
+  color: var(--pd-text);
+}
+
+html:root body #left-sidebar {
+  border-right: 1px solid var(--pd-line);
+}
+
+html:root body .right-sidebar-container {
+  border-left: 1px solid var(--pd-line);
+}
+
+html:root body .mobileAsideMenus {
+  border-bottom: 1px solid var(--pd-line);
+}
+
+html:root body .mobileAsideMenus button,
+html:root body .mobileAsideMenus button span {
+  color: var(--pd-text);
+}
+
+html:root body:is(#guide, #api) #content h1 {
+  margin-top: 0.5rem;
+  margin-bottom: 1.25rem;
+  padding-top: 2rem;
+  padding-bottom: 0;
+  border-bottom: 0;
+  color: var(--pd-text);
+  font-family: var(--pd-font-display);
+  font-size: clamp(2.2rem, 1.6rem + 1.6vw, 2.9rem);
+  font-weight: normal;
+  letter-spacing: -0.015em;
+  line-height: 1.1;
+}
+
+html:root body:is(#guide, #api) #content h2 {
+  margin-top: 2.75rem;
+  padding-bottom: 0;
+  border-bottom: 0;
+  color: var(--pd-text);
+  font-family: var(--pd-font-display);
+  font-size: clamp(1.55rem, 1.3rem + 0.7vw, 1.9rem);
+  font-weight: normal;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+
+html:root body:is(#guide, #api) #content h3 {
+  color: var(--pd-text);
+  font-size: 1.25rem;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+html:root body:is(#guide, #api) #content h4 {
+  color: var(--pd-text);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+html:root body:is(#guide, #api) #content p,
+html:root body:is(#guide, #api) #content li {
+  color: var(--pd-text-body);
+  font-size: 1.0625rem;
+  line-height: var(--pd-lh);
+}
+
+html:root body:is(#guide, #api) #content a {
+  color: var(--pd-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+
+html:root body:is(#guide, #api) #content a:hover {
+  color: var(--pd-accent-hover);
+  text-decoration-thickness: 2px;
+}
+
+/* A heading's own link, and the links the page's other parts style themselves. */
+html:root body:is(#guide, #api) #content :is(h1, h2, h3, h4) a,
+html:root body:is(#guide, #api) #content .prev-next-section a,
+html:root body:is(#guide, #api) #content .pd-btn {
+  text-decoration: none;
+}
+
+html:root body:is(#guide, #api) #content :not(pre) > code {
+  padding: 0.12em 0.4em;
+  border-radius: 6px;
+  background-color: var(--pd-chip);
+  color: var(--pd-text);
+  font-family: var(--pd-font-mono);
+  font-size: 0.88em;
+}
+
+html:root body:is(#guide, #api) #content blockquote {
+  margin: 1.5rem 0;
+  padding: 0.25rem 0 0.25rem 1.25rem;
+  border-left: 4px solid var(--pd-accent);
+}
+
+/* The sidebar of pages. */
+html:root body #left-sidebar h3,
+html:root body #left-sidebar .sidebar-nav summary {
+  color: var(--pd-text);
+}
+
+html:root body #left-sidebar .sidebar-nav a {
+  color: var(--pd-text-muted);
+}
+
+html:root body #left-sidebar .sidebar-nav a:hover,
+html:root body #left-sidebar .sidebar-nav summary:hover {
+  color: var(--pd-accent);
+}
+
+html:root body #left-sidebar .sidebar-nav a[aria-current="page"] {
+  border-left-color: var(--pd-accent);
+  background-color: var(--pd-accent-soft);
+  color: var(--pd-accent);
+}
+
+html:root body #left-sidebar .sidebar-group {
+  border-left-color: var(--pd-line-strong);
+}
+
+html:root body #left-sidebar .sidebar-group > summary {
+  color: var(--pd-text-muted);
+}
+
+html:root body #left-sidebar .sidebar-nav :is(a, summary):focus-visible {
+  outline-color: var(--pd-focus);
+}
+
+html:root body #left-sidebar .left-sidebar-search {
+  border-color: var(--pd-line-strong);
+  border-radius: 999px;
+  background-color: var(--pd-bg);
+}
+
+html:root body #left-sidebar .left-sidebar-search input::placeholder {
+  color: var(--pd-text-muted) !important;
+}
+
+html:root body #left-sidebar .left-sidebar-search:has(input:focus-visible) {
+  outline-color: var(--pd-focus);
+}
+
+/* The table of contents. */
+html:root body #right-sidebar h3 {
+  color: var(--pd-text-muted);
+}
+
+html:root body #toc > ul > li > a {
+  color: var(--pd-text);
+  font-weight: 700;
+}
+
+html:root body #toc > ul > li > a:hover {
+  background-color: var(--pd-chip);
+}
+
+html:root body #toc ul ul a {
+  border-radius: 6px;
+  color: var(--pd-text-muted);
+}
+
+html:root body #toc ul ul a:hover {
+  background-color: var(--pd-chip);
+  color: var(--pd-accent);
+}
+
+html:root body #toc ul ul a.active {
+  background-color: var(--pd-accent-soft);
+  color: var(--pd-accent);
+  font-weight: 600;
+}
+
+/* The links to the previous and the next page, as cards. */
+html:root body .prev-next-section {
+  gap: 16px;
+  padding: 56px 0 72px;
+}
+
+html:root body .prev-next-section .prev,
+html:root body .prev-next-section .next {
+  flex: 1 1 260px;
+  max-width: 48%;
+  padding: 16px 20px;
+  border: 1px solid var(--pd-line-strong);
+  border-radius: var(--pd-radius);
+  color: var(--pd-text-muted);
+  font-size: 0.9rem;
+  transition: border-color 0.2s, transform 0.2s;
+}
+
+html:root body .prev-next-section .prev:hover,
+html:root body .prev-next-section .next:hover {
+  border-color: var(--pd-accent);
+  transform: translateY(-2px);
+}
+
+html:root body .prev-next-section :is(.prev, .next) span {
+  display: block;
+  color: var(--pd-accent);
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+@media (max-width: 640px) {
+  html:root body .prev-next-section :is(.prev, .next) { max-width: none; }
+}
+
+/* The link to edit the page. */
+html:root body:is(#guide, #api) #content .edit-link {
+  padding: 6px 14px;
+  border-color: var(--pd-line-strong);
+  border-radius: 999px;
+  color: var(--pd-accent);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+html:root body:is(#guide, #api) #content .edit-link:hover {
+  border-color: var(--pd-accent);
+  background-color: var(--pd-accent-soft);
+  color: var(--pd-accent);
+}

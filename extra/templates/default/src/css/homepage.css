@@ -1,14 +1,6 @@
-/* The theme's header is transparent. Its guide and API pages colour it, and so do these. */
-#topHeaderComponent {
-  position: fixed;
-  z-index: 11;
-  width: 100%;
-  background-color: #396f88;
-}
-
-[data-theme="dark"] #topHeaderComponent {
-  background-color: #03101b;
-}
+/* The home page. Its colours, fonts and buttons are the theme's: the --pd-* properties
+   and the pd- classes of its css/theme.css, which follow the colour theme, light or dark
+   mode and the display settings. */
 
 body {
   display: flex;
@@ -17,160 +9,125 @@ body {
   margin: 0;
 }
 
-/* The colours of the page, in light and in dark mode. */
-.home {
-  --home-text: #1e392e;
-  --home-muted: #3d5a4e;
-  --home-accent: #2f6278;
-  --home-ref: #b23c0b;
-  --home-surface: #f2f7f8;
-  --home-border: #d3e2e7;
-  --home-hero-from: #e8f2f5;
-  --home-button-text: #ffffff;
-  --home-code-background: #0c2130;
-  --home-code-text: #e3eef2;
-  --home-code-accent: #6ef2fc;
-}
-
-[data-theme="dark"] .home {
-  --home-text: #ededed;
-  --home-muted: #b9c8d0;
-  --home-accent: #6ef2fc;
-  --home-ref: #fb923c;
-  --home-surface: #0a1c29;
-  --home-border: #1d3a4c;
-  --home-hero-from: #071a28;
-  --home-button-text: #03101b;
-  --home-code-background: #0f2a3b;
-}
-
 .home {
   flex: 1;
-  padding-top: 50px;
-  color: var(--home-text);
+  color: var(--pd-text);
 }
 
-.home h1,
-.home h2,
-.home h3 {
-  color: var(--home-text);
-}
-
+/* ── The hero: a dark band in both modes ──────────── */
 .home-hero {
-  background: linear-gradient(180deg, var(--home-hero-from), transparent);
-  border-bottom: 1px solid var(--home-border);
-}
-
-.home-hero-inner,
-.home-features,
-.home-try-inner {
-  max-width: 1200px;
-  margin: 0 auto;
-  padding-left: 32px;
-  padding-right: 32px;
+  --pd-focus: var(--pd-highlight);
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse 60% 80% at 85% 10%, var(--pd-glow), transparent 65%),
+    radial-gradient(ellipse 50% 60% at 0% 100%, color-mix(in srgb, var(--pd-highlight) 12%, transparent), transparent 70%),
+    linear-gradient(160deg, var(--pd-band), var(--pd-band-2));
+  color: #ffffff;
 }
 
 .home-hero-inner {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
-  gap: 48px;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 56px;
   align-items: center;
-  padding-top: 72px;
-  padding-bottom: 72px;
+  max-width: var(--pd-max-width);
+  margin: 0 auto;
+  padding: calc(var(--pd-header-height, 72px) + 4.5rem) 2rem 5.5rem;
 }
 
-.home-version {
-  display: inline-block;
-  margin: 0 0 20px;
-  padding: 4px 12px;
-  border: 1px solid var(--home-border);
-  border-radius: 999px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--home-muted);
+.home-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 1.5rem;
+  padding: 6px 16px;
+  border: 1px solid color-mix(in srgb, var(--pd-highlight) 45%, transparent);
+  border-radius: 100px;
+  background-color: rgba(0, 0, 0, 0.35);
+  color: var(--pd-highlight);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.home-badge-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--pd-highlight);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--pd-highlight) 30%, transparent);
 }
 
 .home-hero h1 {
-  margin: 0 0 20px;
-  font-size: clamp(2.5rem, 6vw, 4rem);
-  font-weight: 700;
-  line-height: 1.1;
+  margin: 0;
+  color: #ffffff;
+  font-family: var(--pd-font-display);
+  font-size: clamp(2.8rem, 1.6rem + 3.6vw, 4.6rem);
+  font-weight: normal;
   letter-spacing: -0.02em;
+  line-height: 1.02;
   overflow-wrap: anywhere;
+}
+
+.home-tagline {
+  margin: 0.4rem 0 1.4rem;
+  color: rgba(255, 255, 255, 0.9);
+  font-family: var(--pd-font-display);
+  font-size: clamp(1.5rem, 1.1rem + 1.2vw, 2.1rem);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+/* The words in the theme's highlight and accent, as on the band. */
+.home-tagline em {
+  font-style: normal;
+  background: linear-gradient(135deg, var(--pd-highlight), color-mix(in srgb, var(--pd-highlight) 35%, #ffffff));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: var(--pd-highlight);
+  -webkit-text-fill-color: transparent;
 }
 
 .home-lead {
   max-width: 34em;
-  margin: 0 0 32px;
-  font-size: 1.25rem;
-  line-height: 1.6;
-  color: var(--home-muted);
+  margin: 0 0 2.25rem;
+  color: rgba(255, 255, 255, 0.84);
+  font-size: 1.15rem;
+  line-height: 1.65;
 }
 
 .home-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 28px;
 }
 
-.home-button {
-  display: inline-block;
-  padding: 12px 22px;
-  border: 1px solid var(--home-accent);
-  border-radius: 8px;
-  font-weight: 600;
-  line-height: 1.3;
-  color: var(--home-accent);
-  text-decoration: none;
-  transition: background-color 0.2s, color 0.2s;
-}
-
-.home-button:hover {
-  background-color: var(--home-surface);
-}
-
-.home-button-primary {
-  background-color: var(--home-accent);
-  color: var(--home-button-text);
-}
-
-.home-button-primary:hover {
-  background-color: var(--home-text);
-  border-color: var(--home-text);
-  color: var(--home-button-text);
-}
-
-[data-theme="dark"] .home-button-primary:hover {
-  background-color: #ffffff;
-  border-color: #ffffff;
-}
-
-.home-button:focus-visible,
-.home-install button.copy:focus-visible {
-  outline: 3px solid var(--home-ref);
-  outline-offset: 2px;
+.home-hero .home-actions {
+  margin-bottom: 1.75rem;
 }
 
 /* The install command, with the theme's copy button for code blocks. */
 .home-install {
   position: relative;
   max-width: 420px;
-  border-radius: 8px;
-  background-color: var(--home-code-background);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  background-color: rgba(0, 0, 0, 0.32);
 }
 
 .home-install pre {
   margin: 0;
   padding: 14px 56px 14px 18px;
   overflow-x: auto;
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  color: #e3eef2;
+  font-family: var(--pd-font-mono);
   font-size: 0.95rem;
-  color: var(--home-code-text);
 }
 
 .home-prompt {
-  color: var(--home-code-accent);
+  color: var(--pd-highlight);
 }
 
 .home-install button.copy {
@@ -199,7 +156,16 @@ body {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' fill='none' viewBox='0 0 24 24' stroke-width='2' stroke='%2322c55e'%3E%3Cpath stroke-linecap='round' stroke-linejoin='round' d='M4.5 12.75l6 6 9-13.5'/%3E%3C/svg%3E");
 }
 
-/* The picture. */
+/* The picture, framed in the theme's colours. */
+.home-hero-figure {
+  position: relative;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), rgba(255, 255, 255, 0.02));
+  box-shadow: 0 30px 80px rgba(0, 0, 0, 0.45);
+}
+
 .home-hero-figure img {
   display: block;
   width: 100%;
@@ -207,96 +173,78 @@ body {
   border-radius: 12px;
 }
 
-/* Features */
+/* ── Features ─────────────────────────────────────── */
 .home-features {
-  padding-top: 80px;
-  padding-bottom: 80px;
+  padding: 6.5rem 0;
+  background-color: var(--pd-bg);
 }
 
-.home-features h2,
-.home-try h2 {
-  margin: 0 0 40px;
-  font-size: clamp(1.75rem, 3.5vw, 2.25rem);
-  font-weight: 700;
-  letter-spacing: -0.01em;
+.home-section-head {
+  max-width: 720px;
+  margin: 0 auto 3.5rem;
+  text-align: center;
 }
 
 .home-feature-list {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 24px;
+  gap: 1.5rem;
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.home-feature {
-  padding: 24px;
-  border: 1px solid var(--home-border);
-  border-radius: 12px;
-  background-color: var(--home-surface);
-}
-
-.home-feature h3 {
-  margin: 12px 0 8px;
-  font-size: 1.2rem;
-  font-weight: 600;
-}
-
-.home-feature p {
-  margin: 0;
-  line-height: 1.6;
-  color: var(--home-muted);
-}
-
-.home-feature-ref {
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--home-ref);
-}
-
-/* The playground */
+/* ── The playground ───────────────────────────────── */
 .home-try {
-  border-top: 1px solid var(--home-border);
-  background-color: var(--home-surface);
+  padding: 6rem 0;
+  border-top: 1px solid var(--pd-line);
+  background-color: var(--pd-bg-alt);
 }
 
 .home-try-inner {
   display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
-  gap: 48px;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 56px;
   align-items: center;
-  padding-top: 72px;
-  padding-bottom: 72px;
 }
 
-.home-try h2 {
-  margin-bottom: 16px;
-}
-
-.home-try p {
+.home-try .pd-section-text {
   max-width: 36em;
-  margin: 0 0 28px;
-  font-size: 1.1rem;
-  line-height: 1.6;
-  color: var(--home-muted);
+  margin-bottom: 2rem;
 }
 
 .home-terminal {
   margin: 0;
-  padding: 20px 24px;
+  padding: 18px 24px 22px;
   overflow-x: auto;
-  border-radius: 12px;
-  background-color: var(--home-code-background);
-  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: var(--pd-radius);
+  background: linear-gradient(160deg, var(--pd-band), var(--pd-band-2));
+  box-shadow: var(--pd-shadow-hover);
+  color: #e3eef2;
+  font-family: var(--pd-font-mono);
   font-size: 0.95rem;
-  line-height: 1.7;
-  color: var(--home-code-text);
+  line-height: 1.8;
 }
 
+.home-terminal-dots {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+
+.home-terminal-dots span {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background-color: #ff5f57;
+}
+
+.home-terminal-dots span:nth-child(2) { background-color: #febc2e; }
+.home-terminal-dots span:nth-child(3) { background-color: #28c840; }
+
 .home-terminal-prompt {
-  color: var(--home-code-accent);
+  color: var(--pd-highlight);
 }
 
 @media screen and (max-width: 960px) {
@@ -307,7 +255,7 @@ body {
   }
 
   .home-hero-figure {
-    max-width: 440px;
+    max-width: 520px;
   }
 
   .home-feature-list {
@@ -315,22 +263,14 @@ body {
   }
 }
 
-@media screen and (max-width: 639px) {
-  .home-hero-inner,
-  .home-features,
-  .home-try-inner {
-    padding-left: 20px;
-    padding-right: 20px;
-  }
-
+@media screen and (max-width: 640px) {
   .home-hero-inner {
-    padding-top: 48px;
-    padding-bottom: 48px;
+    padding: calc(var(--pd-header-height, 64px) + 3rem) 1.25rem 4rem;
   }
 
-  .home-features {
-    padding-top: 56px;
-    padding-bottom: 56px;
+  .home-features,
+  .home-try {
+    padding: 4.5rem 0;
   }
 
   .home-feature-list {
@@ -338,6 +278,6 @@ body {
   }
 
   .home-lead {
-    font-size: 1.125rem;
+    font-size: 1.07rem;
   }
 }

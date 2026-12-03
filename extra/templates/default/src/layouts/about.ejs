@@ -10,18 +10,8 @@
     <title>About | <%= appSettings.name %></title>
     <link rel="stylesheet" href="/css/base.css" />
     <link rel="stylesheet" href="/src/css/about.css" />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="16x16"
-      href="/favicon_16.png"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="180x180"
-      href="/favicon_180.png"
-    />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon_16.png" />
+    <link rel="icon" type="image/png" sizes="180x180" href="/favicon_180.png" />
   </head>
   <body>
     <%- include('header') %>
@@ -29,46 +19,82 @@
     <%# The text of this page is from Leibniz's Monadology (1714), in Robert Latta's
         translation (1898), which is in the public domain. The § numbers are its
         sections. Put your own text in its place. %>
-    <main id="content">
-        <article class="intro">
-            <h2>Join the Community</h2>
+    <main id="content" class="about">
+      <header class="pd-page-hero">
+        <div class="pd-container">
+          <p class="pd-section-label">About</p>
+          <h1>About <%= appSettings.name %></h1>
+          <p class="pd-page-lead">A perpetual living mirror of the universe. (§56)</p>
+        </div>
+      </header>
+
+      <section class="about-section" aria-labelledby="about-community">
+        <div class="pd-container about-grid">
+          <div>
+            <p class="pd-section-label">Community</p>
+            <h2 class="pd-section-title" id="about-community">Join the community</h2>
+          </div>
+          <div class="about-text">
             <p>
-                Now this connexion or adaptation of all created things to each and of
-                each to all, means that each simple substance has relations which
-                express all the others, and, consequently, that it is a perpetual
-                living mirror of the universe. (§56) And as the same town, looked at from
-                various sides, appears quite different and becomes as it were numerous
-                in aspects; even so, as a result of the infinite number of simple
-                substances, it is as if there were so many different universes, which,
-                nevertheless are nothing but aspects of a single universe, according to
-                the special point of view of each Monad. (§57)
+              Now this connexion or adaptation of all created things to each and of each
+              to all, means that each simple substance has relations which express all
+              the others, and, consequently, that it is a perpetual living mirror of the
+              universe. (§56)
             </p>
-        </article>
-        <article class="community">
-            <h2>Contribute</h2>
-            <div class="community-inner">
-                <p>
-                    Each portion of matter may be conceived as like a garden full of
-                    plants and like a pond full of fishes. But each branch of every plant,
-                    each member of every animal, each drop of its liquid parts is also
-                    some such garden or pond. (§67) Thus there is nothing fallow, nothing
-                    sterile, nothing dead in the universe, no chaos, no confusion save in
-                    appearance. (§69)
-                </p>
-                <img
-                    src="/src/assets/project_image.jpg"
-                    alt=""
-                />
+            <p>
+              And as the same town, looked at from various sides, appears quite different
+              and becomes as it were numerous in aspects; even so, as a result of the
+              infinite number of simple substances, it is as if there were so many
+              different universes, which, nevertheless are nothing but aspects of a single
+              universe, according to the special point of view of each Monad. (§57)
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section class="about-section about-section-alt" aria-labelledby="about-contribute">
+        <div class="pd-container about-split">
+          <div>
+            <p class="pd-section-label">Contribute</p>
+            <h2 class="pd-section-title" id="about-contribute">Nothing fallow, nothing sterile</h2>
+            <div class="about-text">
+              <p>
+                Each portion of matter may be conceived as like a garden full of plants
+                and like a pond full of fishes. But each branch of every plant, each member
+                of every animal, each drop of its liquid parts is also some such garden or
+                pond. (§67)
+              </p>
+              <p>
+                Thus there is nothing fallow, nothing sterile, nothing dead in the
+                universe, no chaos, no confusion save in appearance. (§69)
+              </p>
             </div>
-        </article>
-        <article class="contribute">
-            <h2>Code of Conduct</h2>
+            <div class="about-actions">
+              <a class="pd-btn pd-btn-primary" href="/guide/index.html">Read the guide</a>
+              <a class="pd-btn pd-btn-ghost" href="/changelog.html">See what changed</a>
+            </div>
+          </div>
+          <figure class="about-figure">
+            <img src="/src/assets/project_image.jpg" alt="" width="1920" height="1080" />
+          </figure>
+        </div>
+      </section>
+
+      <section class="about-section" aria-labelledby="about-conduct">
+        <div class="pd-container about-grid">
+          <div>
+            <p class="pd-section-label">Code of conduct</p>
+            <h2 class="pd-section-title" id="about-conduct">The greatest possible order</h2>
+          </div>
+          <div class="about-text">
             <p>
-                And by this means there is obtained as great variety as possible, along
-                with the greatest possible order; that is to say, it is the way to get as
-                much perfection as possible. (§58)
+              And by this means there is obtained as great variety as possible, along with
+              the greatest possible order; that is to say, it is the way to get as much
+              perfection as possible. (§58)
             </p>
-        </article>
+          </div>
+        </div>
+      </section>
     </main>
 
     <%- include('footer') %>

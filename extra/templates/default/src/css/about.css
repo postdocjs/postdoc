@@ -1,82 +1,86 @@
-/* The theme's header is transparent. Its guide and API pages colour it, and so do these. */
-#topHeaderComponent {
-  position: fixed;
-  z-index: 11;
-  width: 100%;
-  background-color: #396f88;
-}
-
-[data-theme="dark"] #topHeaderComponent {
-  background-color: #03101b;
-}
-
-* {
-  box-sizing: border-box;
-}
+/* The about page. Its title band, labels, titles and buttons are the theme's, in its
+   css/theme.css. */
 
 body {
-  line-height: 1.6;
-  margin: 0;
-  padding: 0;
-}
-
-main {
-  max-width: 1440px;
-  margin: 0px auto 80px;
-  padding: 70px 20px 20px;
-  background-color: var(--background-color-light);
-}
-
-[data-theme="dark"] main {
-  background-color: var(--background-color-dark);
-}
-
-main article {
-  margin-top: 50px;
-}
-
-main h2 {
-  margin: 20px 0;
-  font-size: 1.5rem;
-  font-weight: 700;
-}
-
-main p {
-  line-height: 1.6;
-  font-weight: 500;
-}
-
-main .community-inner {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  flex-direction: column;
+  min-height: 100vh;
+  margin: 0;
+}
+
+.about {
+  flex: 1;
+}
+
+.about-section {
+  padding: 5rem 0;
+  background-color: var(--pd-bg);
+}
+
+.about-section-alt {
+  border-top: 1px solid var(--pd-line);
+  border-bottom: 1px solid var(--pd-line);
+  background-color: var(--pd-bg-alt);
+}
+
+/* The title on the left, the text on the right. */
+.about-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: 1rem 4rem;
+  align-items: start;
+}
+
+.about-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: 3rem 4rem;
   align-items: center;
 }
 
-main .community-inner p,
-main .community-inner img {
-  width: calc(50% - 20px);
+.about-text p {
+  margin: 0 0 1.25rem;
+  color: var(--pd-text-muted);
+  font-size: 1.07rem;
+  line-height: var(--pd-lh);
 }
 
-@media screen and (max-width: 992px) {
-  main .community-inner p,
-  main .community-inner img {
-    width: 100%;
+.about-text p:last-child {
+  margin-bottom: 0;
+}
+
+.about-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 2rem;
+}
+
+.about-figure {
+  margin: 0;
+  padding: 10px;
+  border: 1px solid var(--pd-line);
+  border-radius: 20px;
+  background-color: var(--pd-surface);
+  box-shadow: var(--pd-shadow-hover);
+}
+
+.about-figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 12px;
+}
+
+@media screen and (max-width: 960px) {
+  .about-grid,
+  .about-split {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
-@media screen and (max-width: 992px) {
-  main .community-inner img {
-    margin-top: 25px;
-  }
-}
-
-@media screen and (max-width: 992px) {
-  main {
-    margin-top: 0;
-  }
-
-  main article:first-of-type {
-    margin-top: 0;
+@media screen and (max-width: 640px) {
+  .about-section {
+    padding: 3.5rem 0;
   }
 }

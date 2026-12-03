@@ -243,6 +243,11 @@ div[class*="language-"] pre code .line::before {
   user-select: none;
 }
 
+/* A blank line has nothing to give it a height, so its number would sit on the next one's. */
+div[class*="language-"] pre code .line:empty::after {
+  content: "\200b";
+}
+
 [data-theme="dark"] div[class*="language-"] pre code .line::before {
   color: #4b5563;
   border-right-color: #374151;
