@@ -362,13 +362,26 @@ div[class*="language-"] > span.code-title {
   margin: 0;
 }
 
+/* The tabs are a list in the page, and #content ul and #content li give the guide's
+   lists their bullets and spacing. */
+#content .code-group .nav-tabs {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+#content .code-group .nav-item {
+  margin: 0;
+}
+
 .code-group .nav-link {
+  margin: 0;
   padding: 0.5rem 1rem;
   border: none;
   background: transparent;
   cursor: pointer;
   font-size: 0.875rem;
-  color: var(--text-muted, #64748b);
+  color: var(--text-muted, #475569);
   border-bottom: 2px solid transparent;
 }
 
@@ -376,6 +389,25 @@ div[class*="language-"] > span.code-title {
   color: var(--text-primary, #0f172a);
   border-bottom-color: var(--accent-color, #3b82f6);
   background: var(--code-group-active-bg, white);
+}
+
+[data-theme="dark"] .code-group {
+  border-color: #374151;
+}
+
+[data-theme="dark"] .code-group .nav-tabs {
+  background: var(--code-group-header-bg, #1e293b);
+  border-bottom-color: #374151;
+}
+
+[data-theme="dark"] .code-group .nav-link {
+  color: var(--text-muted, #cbd5e1);
+}
+
+[data-theme="dark"] .code-group .nav-link.active {
+  color: var(--text-primary, #f8fafc);
+  border-bottom-color: var(--accent-color, #6ef2fc);
+  background: var(--code-group-active-bg, #0f172a);
 }
 
 .code-group .tab-content {
