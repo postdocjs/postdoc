@@ -1,6 +1,6 @@
 export default {
   url: "/index.html",
   elements: {
-    heroImage: ".hero-inner-img img",
+    heroImage: ".home-hero-figure img",
   },
 };

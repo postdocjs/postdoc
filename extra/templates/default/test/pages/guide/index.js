@@ -29,8 +29,8 @@ export default {
 
   elements: {
     content: '#content',
-    part1Heading: {
-      selector: '//h2[text()="Part 1"]',
+    firstSection: {
+      selector: '//h2[text()="Indestructible elements"]',
       locateStrategy: 'xpath'
     }
   }
@@ -38,5 +38,5 @@ export default {
 
 export const contentIsVisible = function ({element}) {
   element('@content').assert.visible();
-  element('@part1Heading').assert.visible();
+  element('@firstSection').assert.visible();
 };

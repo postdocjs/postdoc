@@ -67,7 +67,8 @@ export default {
         children: [
           { title: 'Introduction', url: '/guide/index.html' },
           { title: 'Installation', url: '/guide/installation/index.html' },
-          { title: 'Usage', url: '/guide/usage/index.html' }
+          { title: 'Usage', url: '/guide/usage/index.html' },
+          { title: 'Try it in your browser', url: '/guide/playground/index.html' }
         ]
       },
       {
@@ -96,6 +97,16 @@ export default {
   },
 
   vite: {
-    logLevel: 'silent'
+    logLevel: 'silent',
+    server: {
+      // The playground on /guide/playground/ runs Node.js in the page, which the browser
+      // allows only in a page it isolates. These two headers do it, in the dev server and
+      // in `postdoc preview`. The host of the built site has to send them too. They also
+      // stop pages from embedding frames of other sites that don't send them.
+      headers: {
+        'Cross-Origin-Opener-Policy': 'same-origin',
+        'Cross-Origin-Embedder-Policy': 'credentialless'
+      }
+    }
   }
 };

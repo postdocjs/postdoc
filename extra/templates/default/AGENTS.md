@@ -14,6 +14,10 @@ This is a [PostDoc](https://github.com/PostDocJS/postdoc) site: pages in Markdow
 | `test/` | Nightwatch tests of your own. |
 | `postdoc.config.js` | The configuration. Its `appSettings` has the site's name and the links of the header (`headerNav`) and of the sidebars (`nav` for the guide, `apiNav` for the API reference), so a new page needs a link there. |
 
+The text of the example pages is from Leibniz's Monadology, in Robert Latta's translation of 1898, which is in the public domain, and `monadology` in their code is a placeholder package name. Both are for the project's own to replace.
+
+`content/guide/playground/index.md` runs Node.js in the page, in a WebContainer, and Python in Pyodide. The Node.js playground needs the page isolated by the browser: `vite.server.headers` in `postdoc.config.js` has the dev server send the two headers that do it, and the host of the built site has to send them too.
+
 Pages change without a reload, so a script in a layout runs once. Code that has to run for every page goes in `onRender()`, from `postdoc/page`. A page with `draft: true` in its front matter shows in the dev server and is left out of builds.
 
 ## Commands
