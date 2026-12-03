@@ -119,8 +119,9 @@ export function createOutputs(element, count) {
 const cellId = () => Math.random().toString(36).slice(2, 10);
 
 // A notebook in Jupyter's format: the setup, as a first cell, then the cells as they
-// are now, with their outputs.
-export function toJupyter({ title, setup, cells, python }) {
+// are now, with their outputs. postdoc, when `postdoc notebooks` saves the outputs, says
+// what ran and when, which the build compares with the notebook on the page.
+export function toJupyter({ title, setup, cells, python, postdoc }) {
   const notebookCells = cells.map((cell) => (cell.type === 'markdown'
     ? { cell_type: 'markdown', id: cellId(), metadata: {}, source: cell.source }
     : {
@@ -133,7 +134,7 @@ export function toJupyter({ title, setup, cells, python }) {
     }));
 
   if (setup) {
-    notebookCells.unshift({ cell_type: 'code', id: cellId(), metadata: {}, execution_count: null, source: `# What ran before the cells in the browser\n${setup}`, outputs: [] });
+    notebookCells.unshift({ cell_type: 'code', id: cellId(), metadata: { postdoc: { role: 'setup' } }, execution_count: null, source: `# What ran before the cells in the browser\n${setup}`, outputs: [] });
   }
 
   if (title) {
@@ -145,7 +146,8 @@ export function toJupyter({ title, setup, cells, python }) {
     nbformat_minor: 5,
     metadata: {
       kernelspec: { name: 'python3', display_name: 'Python 3', language: 'python' },
-      language_info: { name: 'python', version: python ?? '3' }
+      language_info: { name: 'python', version: python ?? '3' },
+      ...(postdoc ? { postdoc } : {})
     },
     cells: notebookCells
   };

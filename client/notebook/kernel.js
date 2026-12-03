@@ -18,7 +18,7 @@ let workerURL = null;
 
 // A URL of the site, which may be served from a subfolder, as an absolute one: the
 // worker comes from a blob and has no address of its own to resolve it against.
-function absolute(url) {
+export function absolute(url) {
   const path = url.startsWith('/') && !url.startsWith('//') ? (import.meta.env?.BASE_URL ?? '/') + url.slice(1) : url;
 
   return new URL(path, document.baseURI).href;

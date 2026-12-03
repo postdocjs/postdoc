@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { chdir } from 'node:process';
 import MarkdownCompiler from '../../lib/markdown-compiler.js';
 import Configuration from '../../lib/configuration.js';
+import { findOutputProblems } from '../../lib/md-plugins/notebook.js';
 
 describe('MarkdownCompiler module', function () {
   const rootDirectory = process.cwd();
@@ -525,6 +526,7 @@ print(1 < 2)
             { output_type: 'stream', name: 'stdout', text: ['loaded <2>\n'] },
             { output_type: 'execute_result', data: { 'text/plain': ['[3, 4]'] } },
             { output_type: 'display_data', data: { 'image/png': 'iVBORw0KGgo=\n', 'text/plain': 'Figure: Speed' } },
+            { output_type: 'display_data', data: { 'text/html': '<style>.xr-wrap { color: var(--x rgba(0, 0, 0, 1)) }</style><div class="xr-wrap">Dataset</div>' } },
             { output_type: 'error', ename: 'NameError', evalue: 'x', traceback: ['\u001b[31mNameError\u001b[0m: x'] }
           ]
         },
@@ -536,28 +538,84 @@ print(1 < 2)
     const settings = JSON.parse(content.match(/class="notebook-configuration">([\s\S]*?)<\/script>/)[1]);
 
     assert.deepEqual(settings.cells, [
-      { type: 'markdown', source: '# Speeds\nKnots, *each hour*.' },
-      { type: 'code', source: 'speeds = [3, 4]\nspeeds' }
+      { type: 'markdown', source: '# Speeds\nKnots, *each hour*.', saved: 0 },
+      { type: 'code', source: 'speeds = [3, 4]\nspeeds', saved: 1 }
     ]);
+    assert.deepEqual(settings.outputs, { url: '/notebooks/first.ipynb', src: true });
     assert.match(content, /<div class="notebook-text"><p>The speeds of a day\.<\/p>\n<\/div>/);
     assert.match(content, /<div class="notebook-cell notebook-markdown" data-cell="0"><h1 id="[^"]*">Speeds<\/h1>\n<p>Knots, <em>each hour<\/em>\.<\/p>/);
     assert.match(content, /<div class="notebook-cell notebook-code" data-cell="1" data-count="3">/);
     assert.match(content, /<pre class="notebook-stream">loaded &lt;2&gt;\n<\/pre>/);
     assert.match(content, /<pre class="notebook-text-output">\[3, 4\]<\/pre>/);
     assert.match(content, /<img class="notebook-image" src="data:image\/png;base64,iVBORw0KGgo=" alt="Figure: Speed">/);
+    // A stylesheet in an output is kept as text, out of the reach of Vite.
+    assert.match(content, /<div class="notebook-rich" tabindex="0"><script type="text\/css" class="notebook-output-style">\.xr-wrap \{ color: var\(--x rgba\(0, 0, 0, 1\)\) \}<\/script><div class="xr-wrap">Dataset<\/div><\/div>/);
+    assert.doesNotMatch(content, /<style>/);
     assert.match(content, /<pre class="notebook-error">NameError: x<\/pre>/);
     assert.doesNotMatch(content, /left out/);
+  });
+
+  test('should show the outputs saved for the cells of a notebook while its code is the same', async function () {
+    const settings = 'title: Speeds\npackages: [pandas]\nsetup: import os\noutputs: /notebooks/speeds.ipynb';
+    const page = (second) => `::: notebook\n\`\`\`yaml\n${settings}\n\`\`\`\n\nThe speeds:\n\n\`\`\`python\nspeeds = [3, 4]\nprint(len(speeds))\n\`\`\`\n\n\`\`\`python\n${second}\n\`\`\`\n:::\n`;
+    const read = (content) => JSON.parse(content.match(/class="notebook-configuration">([\s\S]*?)<\/script>/)[1]);
+
+    // Before `postdoc notebooks` has saved them.
+    let [, content] = await markdownCompiler.compile(page('max(speeds)'));
+
+    assert.deepEqual(read(content).outputs, { url: '/notebooks/speeds.ipynb', missing: true });
+    assert.deepEqual(findOutputProblems(content), ['The notebook "Speeds" has no saved outputs in /notebooks/speeds.ipynb yet.']);
+
+    await mkdir('postdoc/public/notebooks', { recursive: true });
+    await writeFile('postdoc/public/notebooks/speeds.ipynb', JSON.stringify({
+      nbformat: 4,
+      metadata: { postdoc: { ran: '2026-11-25T10:00:00.000Z', python: '3.13.2', setup: 'import os', packages: ['pandas'], files: {} } },
+      cells: [
+        { cell_type: 'markdown', source: '# Speeds' },
+        { cell_type: 'code', metadata: { postdoc: { role: 'setup' } }, execution_count: null, source: '# What ran before the cells in the browser\nimport os', outputs: [] },
+        { cell_type: 'markdown', source: 'The speeds:' },
+        { cell_type: 'code', execution_count: 1, source: 'speeds = [3, 4]\nprint(len(speeds))', outputs: [{ output_type: 'stream', name: 'stdout', text: '2\n' }] },
+        { cell_type: 'code', execution_count: 2, source: 'max(speeds)', outputs: [{ output_type: 'execute_result', execution_count: 2, data: { 'text/plain': '4' } }] }
+      ]
+    }), 'utf-8');
+
+    [, content] = await markdownCompiler.compile(page('max(speeds)'));
+
+    let configuration = read(content);
+
+    assert.deepEqual(configuration.outputs, { url: '/notebooks/speeds.ipynb', ran: '2026-11-25T10:00:00.000Z', python: '3.13.2', staleFrom: null });
+    assert.deepEqual(configuration.cells.map((cell) => cell.saved), [undefined, 3, 4]);
+    assert.match(content, /<div class="notebook-cell notebook-code" data-cell="1" data-count="1">.*<div class="notebook-outputs"><pre class="notebook-stream">2\n<\/pre><\/div>/s);
+    assert.match(content, /<div class="notebook-cell notebook-code" data-cell="2" data-count="2">.*<pre class="notebook-text-output">4<\/pre>/s);
+    assert.deepEqual(findOutputProblems(content), []);
+
+    // A cell whose code changed shows nothing, and the cells above it keep their outputs.
+    [, content] = await markdownCompiler.compile(page('min(speeds)'));
+    configuration = read(content);
+
+    assert.equal(configuration.outputs.staleFrom, 2);
+    assert.deepEqual(configuration.cells.map((cell) => cell.saved), [undefined, 3, undefined]);
+    assert.match(content, /<div class="notebook-cell notebook-code" data-cell="1" data-count="1">/);
+    assert.match(content, /<div class="notebook-cell notebook-code" data-cell="2"><div class="notebook-input">.*<div class="notebook-outputs"><\/div>/s);
+    assert.deepEqual(findOutputProblems(content), ['The notebook "Speeds" changed after its outputs were saved, so cell 2 and the cells after it show none.']);
+
+    // A different start makes every output out of date.
+    [, content] = await markdownCompiler.compile(page('max(speeds)').replace('setup: import os', 'setup: import sys'));
+
+    assert.equal(read(content).outputs.staleFrom, 1);
+    assert.doesNotMatch(content, /data-count/);
   });
 
   test('should name what is wrong with the settings of a notebook', async function () {
     const notebook = (settings) => markdownCompiler.compile(`::: notebook\n\`\`\`yaml\n${settings}\n\`\`\`\n:::\n`);
 
-    await assert.rejects(notebook('kernel: python'), /Notebook: kernel isn't a setting\. Use title, src, packages, files or setup\./);
+    await assert.rejects(notebook('kernel: python'), /Notebook: kernel isn't a setting\. Use title, src, packages, files, setup or outputs\./);
     await assert.rejects(notebook('packages: pandas'), /packages should be a list of package names or wheel URLs/);
     await assert.rejects(notebook('packages: [{ name: pandas, version: 2 }]'), /\{"name":"pandas","version":2\} isn't a package/);
     await assert.rejects(notebook('src: /notebooks/none.ipynb'), /src: \/notebooks\/none\.ipynb isn't a notebook in the site's public files/);
     await assert.rejects(notebook('files: /none'), /files: \/none isn't a folder of the site's public files/);
     await assert.rejects(notebook('setup: 3'), /setup should be text/);
+    await assert.rejects(notebook('src: /notebooks/first.ipynb\noutputs: /notebooks/first-outputs.ipynb'), /src and outputs can't go together/);
   });
 
   test('should link to the pages made from Markdown files', async function () {

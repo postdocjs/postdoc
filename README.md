@@ -66,6 +66,7 @@ Your own GeoJSON sources and layers go in a YAML block at the start of the story
 | `postdoc check` | Checks the configuration, compiles every page and follows every link, in seconds and without a browser. |
 | `postdoc test` | Builds the site, runs the accessibility checks on every page, and runs your [Nightwatch](https://nightwatchjs.org) tests. |
 | `postdoc screenshot <pages...>` | Takes screenshots of pages at the widths and in the themes you name. |
+| `postdoc notebooks [pages...]` | Runs the Python notebooks in Chrome and saves the outputs of their cells, which the pages then show. |
 | `postdoc create page` | Creates a page and its page test. |
 | `postdoc pagefind` | Writes the search index to a folder of your choice. |
 | `postdoc import <path>` | Creates a page for each command of a command-line tool built with commander. |

@@ -10,6 +10,14 @@
  *
  * The keys are Jupyter's and VS Code's: Shift+Enter runs a cell and goes to the next,
  * Ctrl+Enter (Cmd on a Mac) runs it, and Alt+Enter runs it and adds one below.
+ *
+ * A notebook can show the outputs its cells had when they last ran, saved by `postdoc
+ * notebooks`. A cell needs what the cells above it made, so running one runs the cells
+ * above it first, the ones that haven't run since Python started.
+ *
+ * Each notebook's element has a `postdocNotebook` property for `postdoc notebooks`:
+ * `runAll()` runs every cell and resolves when they have, or one has failed, and
+ * `toJupyter()` returns the notebook in Jupyter's format, with the outputs of the run.
  */
 
 import '../playground/tokens.css';
@@ -18,7 +26,7 @@ import { onLeave, onRender } from '../page/index.js';
 import { icon, iconButton, loadIcons, setIcon } from '../playground/icons.js';
 import { loadMonaco } from '../playground/monaco.js';
 import { monacoTheme, readTheme } from '../playground/theme.js';
-import { createKernel } from './kernel.js';
+import { absolute, createKernel } from './kernel.js';
 import { createOutputs, toJupyter } from './outputs.js';
 
 const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform);
@@ -33,6 +41,15 @@ let completions = null;
 let notebookCount = 0;
 
 const createElement = (tagName, className, textContent = '') => Object.assign(document.createElement(tagName), { className, textContent });
+
+// The day the saved outputs are from, in the language of the page.
+function formatDay(time) {
+  const date = new Date(time);
+
+  return Number.isNaN(date.getTime())
+    ? null
+    : date.toLocaleDateString(document.documentElement.lang || undefined, { day: 'numeric', month: 'short', year: 'numeric' });
+}
 
 // The toolbar stays in view below what the page keeps at the top of the window, such
 // as a fixed header, whose height depends on the theme and the width of the window.
@@ -65,6 +82,7 @@ function placeToolbars() {
 
 function setStatus(notebook, message, isError = false) {
   notebook.status.textContent = message;
+  notebook.status.removeAttribute('title');
   notebook.status.classList.toggle('is-error', isError);
 }
 
@@ -97,7 +115,9 @@ function createCodeCell(notebook, element, source, index) {
     state: 'idle',
     editor: null,
     model: null,
-    hasRun: false
+    hasRun: false,
+    // The outputs written into the page, which the cell shows until it runs.
+    hasSavedOutputs: outputsElement.childElementCount > 0
   };
 
   cell.outputs = createOutputs(outputsElement, () => cell.count);
@@ -127,11 +147,17 @@ function createNotebook(element) {
     return;
   }
 
+  // The stylesheets of the saved outputs, which the build keeps as text.
+  for (const script of element.querySelectorAll('script.notebook-output-style')) {
+    script.replaceWith(Object.assign(document.createElement('style'), { textContent: script.textContent }));
+  }
+
   loadIcons();
 
   const toolbar = createElement('div', 'notebook-toolbar');
   const title = createElement('span', 'notebook-title', configuration.title ?? 'Python notebook');
   const status = createElement('span', 'notebook-status', 'Runs in your browser');
+  const savedDay = configuration.outputs?.ran && formatDay(configuration.outputs.ran);
   const runAll = createElement('button', 'notebook-run-all');
   const stopButton = iconButton('debug-stop', 'Stop');
   const restart = iconButton('debug-restart', 'Restart Python');
@@ -148,6 +174,11 @@ function createNotebook(element) {
     cells: [],
     queue: [],
     running: null,
+    // The cells that have run without an error since Python started.
+    ran: new Set(),
+    // What runAll() waits for: the queue to empty, and the cell that failed, if one did.
+    waiting: [],
+    failure: null,
     kernel: null,
     isReady: false,
     python: null,
@@ -188,14 +219,57 @@ function createNotebook(element) {
       : { type: 'markdown', index, element: cellElement, source: cell.source });
   });
 
+  if (savedDay && notebook.cells.some((cell) => cell.hasSavedOutputs)) {
+    setStatus(notebook, `Outputs from ${savedDay}`);
+    status.title = `The outputs are from a run on ${savedDay}. Run the cells to run them again in your browser.`;
+  }
+
   runAll.addEventListener('click', () => run(notebook, notebook.cells.filter((cell) => cell.type === 'code')));
   stopButton.addEventListener('click', () => stop(notebook));
   restart.addEventListener('click', () => restartPython(notebook));
   download.addEventListener('click', () => downloadNotebook(notebook));
   addButton.addEventListener('click', () => addCell(notebook));
 
+  element.postdocNotebook = {
+    runAll() {
+      notebook.failure = null;
+
+      return new Promise((resolve) => {
+        notebook.waiting.push(resolve);
+        run(notebook, notebook.cells.filter((cell) => cell.type === 'code'));
+      });
+    },
+    toJupyter() {
+      return toJupyter({
+        title: configuration.title,
+        setup: configuration.setup,
+        python: notebook.python,
+        cells: jupyterCells(notebook),
+        postdoc: {
+          page: location.pathname,
+          ran: new Date().toISOString(),
+          python: notebook.python,
+          setup: configuration.setup,
+          packages: configuration.packages,
+          files: configuration.files
+        }
+      });
+    }
+  };
+
   notebooks.add(notebook);
   placeToolbar(notebook);
+}
+
+// Tells runAll() that the cells have run, or that one failed.
+function settle(notebook) {
+  const waiting = notebook.waiting;
+
+  notebook.waiting = [];
+
+  for (const resolve of waiting) {
+    resolve(notebook.failure ? { ok: false, ...notebook.failure } : { ok: true });
+  }
 }
 
 // Starts Python with the settings of the notebook.
@@ -204,6 +278,7 @@ function startPython(notebook) {
 
   notebook.isReady = false;
   notebook.counter = 0;
+  notebook.ran.clear();
   notebook.restart.disabled = false;
   setStatus(notebook, 'Loading Python…');
   notebook.setupOutputs?.clear();
@@ -242,6 +317,8 @@ function startPython(notebook) {
     }
 
     notebook.queue = [];
+    notebook.failure = { cell: null, message: `Python couldn't start: ${error.message}` };
+    settle(notebook);
   });
 }
 
@@ -375,10 +452,15 @@ function registerCompletions(monaco) {
   });
 }
 
-// Runs cells, after the ones already waiting. Python and the editors start with the
-// first run.
+// Runs cells, after the ones already waiting, and before them the cells above that
+// haven't run since Python started, whose names and imports they need. Python and the
+// editors start with the first run.
 function run(notebook, cells) {
-  for (const cell of cells) {
+  const last = Math.max(...cells.map((cell) => notebook.cells.indexOf(cell)));
+  const needed = notebook.cells.filter((cell, position) => cell.type === 'code' &&
+    (cells.includes(cell) || (position < last && !notebook.ran.has(cell))));
+
+  for (const cell of needed) {
     if (cell.state === 'idle') {
       showCellState(cell, 'queued');
       notebook.queue.push(cell);
@@ -404,6 +486,7 @@ async function pump(notebook) {
 
   if (!cell) {
     notebook.stopButton.disabled = true;
+    settle(notebook);
 
     return;
   }
@@ -428,17 +511,25 @@ async function pump(notebook) {
     return;
   }
 
+  const wasStopped = notebook.isStopping;
+
   notebook.running = null;
   notebook.isStopping = false;
   cell.hasRun = true;
+  cell.hasSavedOutputs = false;
   cell.element.classList.toggle('has-failed', !ok);
   showCellState(cell, 'idle');
 
   if (ok) {
+    notebook.ran.add(cell);
     setStatus(notebook, `Python ${notebook.python} · cell ${cell.number} ran`);
   } else {
+    notebook.failure = {
+      cell: cell.number,
+      message: cell.outputs.outputs.filter((output) => output.output_type === 'error').map((output) => `${output.ename}: ${output.evalue}`).join('\n')
+    };
     // The cells after one that failed would fail too: Jupyter stops there as well.
-    setStatus(notebook, notebook.isStopping ? `Cell ${cell.number} was stopped` : `Cell ${cell.number} stopped with an error`, !notebook.isStopping);
+    setStatus(notebook, wasStopped ? `Cell ${cell.number} was stopped` : `Cell ${cell.number} stopped with an error`, !wasStopped);
 
     for (const waiting of notebook.queue) {
       showCellState(waiting, 'idle');
@@ -526,11 +617,36 @@ async function addCell(notebook, after = null) {
   cell.editor.focus();
 }
 
-function downloadNotebook(notebook) {
+// The cells as they are now, in Jupyter's terms, with the outputs of this visit's runs.
+// A cell that hasn't run, with the code it came with, keeps the outputs it was saved
+// with, from the notebook they were saved in, savedNotebook.
+function jupyterCells(notebook, savedNotebook = null) {
+  return notebook.cells.map((cell) => {
+    if (cell.type === 'markdown') {
+      return { type: 'markdown', source: cell.source };
+    }
+
+    const source = cell.model?.getValue() ?? cell.source;
+    const saved = !cell.hasRun && cell.hasSavedOutputs && source === cell.source
+      ? savedNotebook?.cells?.[notebook.configuration.cells[cell.index]?.saved]
+      : null;
+
+    if (saved) {
+      return { type: 'code', source, count: saved.execution_count ?? null, outputs: saved.outputs ?? [] };
+    }
+
+    return { type: 'code', source, count: cell.hasRun ? cell.count : null, outputs: cell.hasRun ? cell.outputs.outputs : [] };
+  });
+}
+
+async function downloadNotebook(notebook) {
   const { configuration } = notebook;
-  const cells = notebook.cells.map((cell) => (cell.type === 'markdown'
-    ? { type: 'markdown', source: cell.source }
-    : { type: 'code', source: cell.model?.getValue() ?? cell.source, count: cell.hasRun ? cell.count : null, outputs: cell.hasRun ? cell.outputs.outputs : [] }));
+  const needsSaved = configuration.outputs?.url && notebook.cells.some((cell) => cell.hasSavedOutputs);
+  // Without the saved notebook, the cells that haven't run go without their outputs.
+  const savedNotebook = needsSaved
+    ? await fetch(absolute(configuration.outputs.url)).then((response) => (response.ok ? response.json() : null)).catch(() => null)
+    : null;
+  const cells = jupyterCells(notebook, savedNotebook);
   const json = JSON.stringify(toJupyter({ title: configuration.title, setup: configuration.setup, cells, python: notebook.python }), null, 1);
   const name = (configuration.title ?? 'notebook').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'notebook';
   const link = Object.assign(document.createElement('a'), {
