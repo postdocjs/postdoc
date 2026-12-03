@@ -32,6 +32,9 @@ const ANNOUNCEMENT_DELAY = 100;
 // the history state is replaced more than 100 times in 10 seconds.
 const SCROLL_SAVE_DELAY = 150;
 
+// A page's address without its hash: two places on one page have the same.
+const pageOf = (url) => url.origin + url.pathname + url.search;
+
 // Focuses an element without scrolling to it and without making it a Tab stop. An
 // element that can't take the focus can while it has it.
 function focusWithoutScrolling(element, keepsTabIndex) {
@@ -98,9 +101,16 @@ export default class Navigator {
   #afterRenderingSnapshotCallbacks = new Map();
   #pendingRenders = new Set();
   #scrollSaveTimeout;
+  #shownPage = pageOf(location);
 
   constructor(session) {
     this.#session = session;
+  }
+
+  // Whether url is a place on the page that's shown. Back and Forward between two such
+  // places scroll the page, and leave what runs in it, such as a playground, running.
+  isShowing(url) {
+    return pageOf(new URL(url, location.href)) === this.#shownPage;
   }
 
   // Each history entry keeps the scroll position of its page, so Back and Forward can
@@ -160,6 +170,7 @@ export default class Navigator {
     const nextSnapshot = await this.prepareSnapshotFor(url);
     await this.#callLeaveCallbacks(url);
     await this.#session.renderer.render(nextSnapshot);
+    this.#shownPage = pageOf(url);
 
     if (changeState) {
       this.#saveScrollPosition(leftScrollPosition);

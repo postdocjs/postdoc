@@ -129,14 +129,23 @@ export default class Renderer {
       if (this.#shouldHandlePopStateEvent()) {
         const scrollPosition = event.state?.scrollPosition || 0;
 
-        if (location.href.includes('#')) {
-          const target = this.#session.renderer.currentSnapshot.body.querySelector(`[id="${location.hash.slice(1)}"]`);
+        // Back or Forward between two places on the page that's shown, such as from a
+        // heading's link back to the page above it, scrolls it. Showing it again would
+        // stop what runs in it.
+        if (this.#session.navigator.isShowing(location.href)) {
+          const target = location.hash
+            ? this.#session.renderer.currentSnapshot.body.querySelector(`[id="${location.hash.slice(1)}"]`)
+            : null;
+
           if (target) {
             target.scrollIntoView();
+          } else {
+            window.scrollTo(0, scrollPosition);
           }
 
           return;
         }
+
         this.#session.navigator.navigateTo(location.href, scrollPosition, false).catch(err => console.error('Navigation error:', err));
       }
     });
