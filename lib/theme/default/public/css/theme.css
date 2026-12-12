@@ -1418,6 +1418,10 @@ html:root body .prev-next-section .next {
   transition: border-color 0.2s, transform 0.2s;
 }
 
+html:root body .prev-next-section .next {
+  justify-content: flex-end;
+}
+
 html:root body .prev-next-section .prev:hover,
 html:root body .prev-next-section .next:hover {
   border-color: var(--pd-accent);
