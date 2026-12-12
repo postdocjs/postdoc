@@ -16,7 +16,6 @@ const COLORS = {
   input: '--pg-input',
   selection: '--pg-selection',
   lineNumbers: '--pg-line-numbers',
-  codeFont: '--pg-code-font',
   keyword: '--pg-syntax-keyword',
   string: '--pg-syntax-string',
   number: '--pg-syntax-number',
@@ -33,10 +32,33 @@ export function readTheme(panel) {
   const theme = {};
 
   for (const [name, property] of Object.entries(COLORS)) {
-    theme[name] = style.getPropertyValue(property).trim();
+    theme[name] = toHex(style.getPropertyValue(property).trim());
   }
 
+  theme.codeFont = style.getPropertyValue('--pg-code-font').trim();
+
   return theme;
+}
+
+/**
+ * A colour with all its hex digits, the only form Monaco's themes take. A build writes
+ * colours in their shortest form: #cccccc as #ccc, #11223344 as #1234, #ff0000 as red.
+ */
+export function toHex(color, readName = readColorName) {
+  if (/^#[\da-f]{3,4}$/i.test(color)) {
+    return color.replace(/[\da-f]/gi, '$&$&');
+  }
+
+  return color.startsWith('#') ? color : readName(color);
+}
+
+// A canvas gives back any opaque colour it is set to as six hex digits.
+function readColorName(color) {
+  const context = document.createElement('canvas').getContext('2d');
+
+  context.fillStyle = color;
+
+  return context.fillStyle;
 }
 
 // A colour as Monaco's theme rules want it: hex digits without the #.
